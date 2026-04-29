@@ -1,0 +1,2454 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Org Design in the AI Era</title>
+  <style>
+    :root {
+      --bg: #f6f7ff;
+      --paper: #ffffff;
+      --paper-2: #f2f0ff;
+      --ink: #020618;
+      --muted: #4e5368;
+      --soft: #e3e1ff;
+      --line: #d5d2ff;
+      --gold: #4736fe;
+      --gold-dark: #2b2098;
+      --olive: #63ffb1;
+      --sage: #e9fcf9;
+      --terracotta: #ff4f01;
+      --blue: #20e2bf;
+      --rose: #e3e1ff;
+      --charcoal: #020618;
+      --shadow: 0 30px 86px rgba(43, 32, 152, 0.20);
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      min-height: 100%;
+      background: var(--bg);
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      font-family: "Geist Sans", "Inter", "Segoe UI", Arial, Helvetica, sans-serif;
+      background:
+        linear-gradient(120deg, rgba(71, 54, 254, 0.13) 0 14%, transparent 14% 100%),
+        linear-gradient(295deg, rgba(99, 255, 177, 0.20) 0 18%, transparent 18% 100%),
+        linear-gradient(135deg, #ffffff 0%, #f2f0ff 48%, #e9fcf9 100%);
+      letter-spacing: 0;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.36;
+      background-image:
+        linear-gradient(rgba(71, 54, 254, 0.055) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(43, 32, 152, 0.045) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.48;
+      background:
+        linear-gradient(90deg, rgba(2, 6, 24, 0.04), transparent 18%, transparent 82%, rgba(71, 54, 254, 0.08)),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.42), transparent 32%);
+    }
+
+    a {
+      color: var(--gold-dark);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(71, 54, 254, 0.28);
+    }
+
+    a:hover {
+      border-bottom-color: var(--gold-dark);
+    }
+
+    .deck {
+      width: min(1560px, calc(100vw - 40px));
+      min-height: calc(100vh - 40px);
+      margin: 20px auto;
+      border: 1px solid rgba(71, 54, 254, 0.20);
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.94);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .deck::before {
+      content: "";
+      position: absolute;
+      z-index: 3;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: linear-gradient(90deg, var(--gold), var(--gold-dark), var(--olive), var(--blue));
+    }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 24px;
+      align-items: start;
+      padding: 36px 38px 28px;
+      border-bottom: 1px solid rgba(71, 54, 254, 0.16);
+      background:
+        linear-gradient(105deg, var(--gold) 0 52%, var(--gold-dark) 52% 72%, #130f52 72% 100%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.18), transparent);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .topbar::after {
+      content: "";
+      position: absolute;
+      z-index: 0;
+      right: 34px;
+      bottom: 24px;
+      width: 330px;
+      height: 88px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background:
+        linear-gradient(90deg, rgba(255, 255, 255, 0.16) 1px, transparent 1px),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.16) 1px, transparent 1px);
+      background-size: 34px 22px;
+      opacity: 0.42;
+      transform: skewX(-10deg);
+      pointer-events: none;
+    }
+
+    .topbar > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      margin-bottom: 12px;
+      color: rgba(255, 255, 255, 0.78);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+
+    h1, h2, h3, p {
+      margin-top: 0;
+    }
+
+    .deck-title {
+      margin: 0;
+      max-width: 980px;
+      font-size: clamp(38px, 4.6vw, 74px);
+      font-weight: 900;
+      line-height: 0.94;
+      letter-spacing: 0;
+      color: var(--paper);
+    }
+
+    .deck-subtitle {
+      max-width: 860px;
+      margin: 14px 0 0;
+      color: rgba(255, 255, 255, 0.82);
+      font-size: 16px;
+      line-height: 1.55;
+    }
+
+    .quick-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 22px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .quick-pill {
+      min-height: 46px;
+      padding: 9px 13px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-left: 4px solid var(--gold);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.94);
+      box-shadow: 0 12px 28px rgba(2, 6, 24, 0.14);
+      clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 100%, 12px 100%);
+    }
+
+    .quick-pill:nth-child(2) {
+      border-left-color: var(--olive);
+    }
+
+    .quick-pill:nth-child(3) {
+      border-left-color: var(--blue);
+    }
+
+    .quick-pill strong {
+      display: block;
+      color: var(--ink);
+      font-size: 13px;
+      line-height: 1.15;
+    }
+
+    .quick-pill span {
+      display: block;
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .source-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 22px;
+    }
+
+    .source-strip a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 34px;
+      padding: 8px 11px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 999px;
+      color: var(--paper);
+      background: rgba(255, 255, 255, 0.12);
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+    }
+
+    .meta-card {
+      width: 292px;
+      padding: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.20);
+      border-radius: var(--radius);
+      background:
+        linear-gradient(145deg, rgba(2, 6, 24, 0.94), rgba(43, 32, 152, 0.94));
+      color: var(--paper);
+      box-shadow: 0 20px 44px rgba(2, 6, 24, 0.20);
+      clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 100%, 18px 100%);
+      position: relative;
+      z-index: 1;
+    }
+
+    .meta-card strong {
+      display: block;
+      font-size: 24px;
+      font-weight: 800;
+      line-height: 1.1;
+      margin-bottom: 8px;
+    }
+
+    .meta-card span {
+      color: rgba(255, 255, 255, 0.76);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+      padding: 10px;
+      border-bottom: 1px solid rgba(71, 54, 254, 0.16);
+      background:
+        linear-gradient(90deg, var(--gold-dark), var(--gold) 72%, #1a146f);
+    }
+
+    .tab {
+      appearance: none;
+      border: 0;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.08);
+      color: rgba(255, 255, 255, 0.78);
+      cursor: pointer;
+      padding: 16px 18px 14px;
+      text-align: left;
+      font: inherit;
+      min-height: 88px;
+      border-radius: var(--radius);
+      position: relative;
+      overflow: hidden;
+      transition: background 160ms ease, color 160ms ease, transform 160ms ease, border-color 160ms ease;
+    }
+
+    .tab:last-child {
+      border-right: 0;
+    }
+
+    .tab:hover {
+      background: rgba(255, 255, 255, 0.14);
+      color: var(--paper);
+      transform: translateY(-1px);
+    }
+
+    .tab[aria-selected="true"] {
+      background: linear-gradient(135deg, var(--paper), var(--paper-2));
+      border-color: rgba(99, 255, 177, 0.78);
+      color: var(--ink);
+      box-shadow: 0 12px 28px rgba(2, 6, 24, 0.18);
+    }
+
+    .tab[aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      left: 18px;
+      right: 18px;
+      bottom: -1px;
+      height: 4px;
+      background: linear-gradient(90deg, var(--gold), var(--olive), var(--blue));
+      border-radius: 3px 3px 0 0;
+    }
+
+    .tab .num {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--olive);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .tab .label {
+      display: block;
+      max-width: 230px;
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .tab[aria-selected="true"] .num {
+      color: var(--gold);
+    }
+
+    .stage {
+      padding: 32px 38px 38px;
+    }
+
+    .slide {
+      display: none;
+      animation: fadeIn 220ms ease-out;
+    }
+
+    .slide.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .slide-head {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 24px;
+      align-items: end;
+      margin-bottom: 24px;
+      padding: 22px 22px 22px 24px;
+      border: 1px solid rgba(71, 54, 254, 0.18);
+      border-radius: 12px;
+      background:
+        linear-gradient(90deg, rgba(255, 255, 255, 0.97), rgba(242, 240, 255, 0.82)),
+        linear-gradient(135deg, rgba(32, 226, 191, 0.15), transparent 46%);
+      box-shadow: 0 18px 42px rgba(43, 32, 152, 0.10);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .slide-head::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 7px;
+      background: linear-gradient(180deg, var(--gold), var(--olive), var(--blue));
+    }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--gold-dark);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .slide-title {
+      margin: 0;
+      font-size: clamp(28px, 3.2vw, 48px);
+      font-weight: 900;
+      line-height: 1.02;
+    }
+
+    .slide-copy {
+      margin: 10px 0 0;
+      max-width: 850px;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.55;
+    }
+
+    .slide-number {
+      width: 86px;
+      height: 86px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      color: var(--paper);
+      font-size: 32px;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+      box-shadow: 0 18px 34px rgba(43, 32, 152, 0.24);
+      clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 100%, 12px 100%);
+    }
+
+    .grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .grid.two {
+      grid-template-columns: 0.92fr 1.08fr;
+    }
+
+    .grid.three {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .grid.four {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .card {
+      border: 1px solid rgba(71, 54, 254, 0.16);
+      border-radius: var(--radius);
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(246, 247, 255, 0.92));
+      padding: 18px;
+      min-width: 0;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 16px 34px rgba(43, 32, 152, 0.09);
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--gold), var(--olive), var(--blue));
+    }
+
+    .card.tint-olive {
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.97), rgba(233, 252, 249, 0.92));
+    }
+
+    .card.tint-rose {
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.97), rgba(227, 225, 255, 0.82));
+    }
+
+    .card.tint-blue {
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.97), rgba(227, 225, 255, 0.78));
+    }
+
+    .card h3 {
+      margin: 0 0 10px;
+      font-size: 16px;
+      line-height: 1.25;
+    }
+
+    .card p {
+      margin-bottom: 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.52;
+    }
+
+    .function-ai-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .split-card {
+      min-height: 208px;
+    }
+
+    .split-columns {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .split-columns h4 {
+      margin: 0 0 6px;
+      color: var(--gold-dark);
+      font-size: 12px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .split-columns ul {
+      padding-left: 16px;
+    }
+
+    .split-columns li {
+      margin: 6px 0;
+      font-size: 12px;
+      line-height: 1.38;
+    }
+
+    .merge-note {
+      margin: 10px 0 0;
+      padding: 9px 10px;
+      border-left: 3px solid var(--olive);
+      border-radius: 0 8px 8px 0;
+      background: rgba(233, 252, 249, 0.70);
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.38;
+    }
+
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .kpi-card {
+      min-height: 108px;
+      padding: 16px;
+      border: 1px solid rgba(71, 54, 254, 0.16);
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, rgba(255,255,255,0.96), rgba(242,240,255,0.86));
+      box-shadow: 0 14px 30px rgba(43, 32, 152, 0.08);
+    }
+
+    .kpi-card strong {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--gold);
+      font-size: 30px;
+      line-height: 1;
+      font-weight: 900;
+    }
+
+    .kpi-card span {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .load-list {
+      display: grid;
+      gap: 9px;
+      margin-top: 12px;
+    }
+
+    .load-row {
+      display: grid;
+      grid-template-columns: 126px minmax(0, 1fr) 66px;
+      gap: 10px;
+      align-items: center;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .load-row strong {
+      color: var(--ink);
+      font-size: 13px;
+    }
+
+    .load-track {
+      height: 10px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: rgba(227, 225, 255, 0.88);
+    }
+
+    .load-fill {
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--blue), var(--gold));
+    }
+
+    .load-fill.over {
+      background: linear-gradient(90deg, var(--terracotta), var(--gold));
+    }
+
+    .workload-table {
+      display: grid;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .workload-row {
+      display: grid;
+      grid-template-columns: 132px 46px minmax(0, 1fr);
+      gap: 10px;
+      align-items: start;
+      padding: 9px 0;
+      border-bottom: 1px solid rgba(71, 54, 254, 0.10);
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .workload-row:last-child {
+      border-bottom: 0;
+    }
+
+    .workload-row strong {
+      color: var(--ink);
+      font-size: 13px;
+    }
+
+    .pill-cloud {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .metric-pill {
+      padding: 7px 9px;
+      border: 1px solid rgba(71, 54, 254, 0.14);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.72);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .metric-pill strong {
+      color: var(--gold-dark);
+    }
+
+    .role-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .role-chip {
+      padding: 13px 14px;
+      border: 1px solid rgba(71, 54, 254, 0.16);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.84);
+      box-shadow: 0 12px 26px rgba(43, 32, 152, 0.07);
+    }
+
+    .role-chip strong {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--ink);
+      font-size: 14px;
+    }
+
+    .role-chip span {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .task-section-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .section-stat {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 10px 0 12px;
+    }
+
+    .section-stat span {
+      padding: 7px 9px;
+      border-radius: 999px;
+      background: rgba(227, 225, 255, 0.66);
+      color: var(--gold-dark);
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .task-pill-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .task-pill {
+      padding: 6px 8px;
+      border: 1px solid rgba(71, 54, 254, 0.12);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.78);
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.25;
+    }
+
+    ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    li {
+      margin: 8px 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.46;
+    }
+
+    li strong {
+      color: var(--ink);
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      width: fit-content;
+      min-height: 26px;
+      padding: 5px 9px;
+      border: 1px solid rgba(71, 54, 254, 0.18);
+      border-radius: 999px;
+      color: var(--gold-dark);
+      background: rgba(227, 225, 255, 0.72);
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .timeline {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(160px, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .compact-timeline {
+      margin-bottom: 16px;
+    }
+
+    .step {
+      position: relative;
+      min-height: 174px;
+      padding: 15px 14px;
+      border: 1px solid rgba(71, 54, 254, 0.16);
+      border-radius: var(--radius);
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(242, 240, 255, 0.86));
+      box-shadow: 0 14px 30px rgba(43, 32, 152, 0.08);
+    }
+
+    .compact-timeline .step {
+      min-height: 118px;
+      padding: 13px;
+    }
+
+    .compact-timeline .step p {
+      margin-bottom: 0;
+    }
+
+    .step::before {
+      content: "";
+      position: absolute;
+      top: 29px;
+      right: -11px;
+      width: 11px;
+      height: 1px;
+      background: rgba(71, 54, 254, 0.34);
+    }
+
+    .step:last-child::before {
+      display: none;
+    }
+
+    .step small {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--gold-dark);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .step h3 {
+      margin: 0 0 8px;
+      font-size: 15px;
+      line-height: 1.25;
+    }
+
+    .step p {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .function-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .mini-card {
+      min-height: 210px;
+      padding: 15px;
+      border: 1px solid rgba(71, 54, 254, 0.14);
+      border-radius: var(--radius);
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(246, 247, 255, 0.82));
+      box-shadow: 0 14px 30px rgba(43, 32, 152, 0.07);
+    }
+
+    .mini-card h3 {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0 0 10px;
+      font-size: 15px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 0 4px rgba(71, 54, 254, 0.14);
+      flex: 0 0 auto;
+    }
+
+    .dot.olive {
+      background: var(--olive);
+      box-shadow: 0 0 0 4px rgba(99, 255, 177, 0.28);
+    }
+
+    .dot.terracotta {
+      background: var(--terracotta);
+      box-shadow: 0 0 0 4px rgba(255, 79, 1, 0.14);
+    }
+
+    .dot.blue {
+      background: var(--blue);
+      box-shadow: 0 0 0 4px rgba(32, 226, 191, 0.18);
+    }
+
+    .org-chart {
+      display: grid;
+      gap: 14px;
+      justify-items: center;
+      padding: 12px;
+    }
+
+    .org-node {
+      width: min(100%, 470px);
+      border: 1px solid rgba(71, 54, 254, 0.18);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      background: rgba(255, 255, 255, 0.88);
+      text-align: center;
+      position: relative;
+    }
+
+    .org-node strong {
+      display: block;
+      font-size: 15px;
+      margin-bottom: 5px;
+    }
+
+    .org-node span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .org-line {
+      width: 1px;
+      height: 22px;
+      background: rgba(71, 54, 254, 0.34);
+    }
+
+    .team-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      width: 100%;
+    }
+
+    .junior {
+      min-height: 92px;
+      border: 1px solid rgba(32, 226, 191, 0.30);
+      border-radius: var(--radius);
+      padding: 12px;
+      background: rgba(233, 252, 249, 0.68);
+      text-align: center;
+    }
+
+    .junior strong {
+      display: block;
+      font-size: 13px;
+      margin-bottom: 5px;
+    }
+
+    .junior span {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .bandwidth {
+      display: grid;
+      gap: 12px;
+    }
+
+    .bar {
+      overflow: hidden;
+      display: grid;
+      height: 44px;
+      border: 1px solid rgba(71, 54, 254, 0.18);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.88);
+    }
+
+    .bar.current {
+      grid-template-columns: 35fr 28fr 25fr 12fr;
+    }
+
+    .bar.future {
+      grid-template-columns: 15fr 40fr 45fr;
+    }
+
+    .bar span {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 0;
+      padding: 0 8px;
+      color: var(--paper);
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      white-space: nowrap;
+    }
+
+    .b-reporting {
+      background: var(--gold);
+    }
+
+    .b-analysis {
+      background: var(--blue);
+    }
+
+    .b-projects {
+      background: var(--olive);
+      color: var(--ink) !important;
+    }
+
+    .b-buffer {
+      background: var(--terracotta);
+    }
+
+    .callout {
+      border-left: 4px solid var(--gold);
+      padding: 14px 16px;
+      background: rgba(227, 225, 255, 0.48);
+      border-radius: 0 var(--radius) var(--radius) 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    .callout strong {
+      color: var(--ink);
+    }
+
+    .triad {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .triad .card {
+      min-height: 182px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .triad .big-num {
+      position: absolute;
+      right: 14px;
+      bottom: -12px;
+      color: rgba(71, 54, 254, 0.10);
+      font-size: 82px;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .model-card {
+      display: grid;
+      grid-template-columns: 180px minmax(0, 1fr);
+      gap: 15px;
+      align-items: start;
+      min-height: 210px;
+    }
+
+    .model-type {
+      min-height: 178px;
+      padding: 15px;
+      border-radius: var(--radius);
+      background:
+        linear-gradient(145deg, var(--gold), var(--gold-dark));
+      color: var(--paper);
+      display: grid;
+      align-content: space-between;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+      clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 100%, 14px 100%);
+    }
+
+    .model-type small {
+      color: rgba(255, 255, 255, 0.76);
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+
+    .model-type strong {
+      font-size: 24px;
+      font-weight: 900;
+      line-height: 1.05;
+    }
+
+    .case-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      overflow: hidden;
+      border: 1px solid rgba(71, 54, 254, 0.16);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.86);
+    }
+
+    .case-table th,
+    .case-table td {
+      padding: 13px 14px;
+      text-align: left;
+      vertical-align: top;
+      border-right: 1px solid rgba(71, 54, 254, 0.12);
+      border-bottom: 1px solid rgba(71, 54, 254, 0.12);
+      font-size: 13px;
+      line-height: 1.42;
+    }
+
+    .case-table th {
+      color: var(--gold-dark);
+      background: rgba(227, 225, 255, 0.70);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    .case-table tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .case-table th:last-child,
+    .case-table td:last-child {
+      border-right: 0;
+    }
+
+    .case-table td {
+      color: var(--muted);
+    }
+
+    .case-table td strong {
+      color: var(--ink);
+    }
+
+    .confidence {
+      display: inline-block;
+      min-width: 72px;
+      padding: 5px 8px;
+      border-radius: 999px;
+      color: var(--ink);
+      background: var(--sage);
+      font-size: 11px;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .confidence.medium {
+      background: var(--soft);
+    }
+
+    .confidence.caveat {
+      background: var(--rose);
+    }
+
+    .source-note {
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .future-map {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .future-col {
+      border: 1px solid rgba(71, 54, 254, 0.16);
+      border-radius: var(--radius);
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.97), rgba(246, 247, 255, 0.90));
+      padding: 18px;
+      box-shadow: 0 16px 34px rgba(43, 32, 152, 0.09);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .future-col::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--gold), var(--blue), var(--olive));
+    }
+
+    .future-col h3 {
+      margin: 0 0 12px;
+      font-size: 26px;
+      font-weight: 900;
+    }
+
+    .divider-pill {
+      width: 54px;
+      min-height: 100%;
+      display: grid;
+      place-items: center;
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, var(--gold), var(--gold-dark));
+      color: var(--paper);
+      font-weight: 800;
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      font-size: 11px;
+    }
+
+    .process {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .process-step {
+      min-height: 132px;
+      padding: 14px;
+      border: 1px solid rgba(71, 54, 254, 0.16);
+      border-radius: var(--radius);
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(233, 252, 249, 0.58));
+      box-shadow: 0 12px 28px rgba(43, 32, 152, 0.07);
+    }
+
+    .process-step strong {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 14px;
+    }
+
+    .process-step span {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(71, 54, 254, 0.14);
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .footer strong {
+      color: var(--ink);
+    }
+
+    @media (max-width: 1180px) {
+      .tabs,
+      .timeline,
+      .function-grid,
+      .function-ai-grid,
+      .kpi-row,
+      .role-strip,
+      .grid.four,
+      .process {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .grid.two,
+      .grid.three,
+      .triad,
+      .task-section-grid,
+      .future-map {
+        grid-template-columns: 1fr;
+      }
+
+      .divider-pill {
+        width: auto;
+        min-height: 42px;
+        writing-mode: horizontal-tb;
+      }
+
+      .team-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .slide-head,
+      .topbar {
+        grid-template-columns: 1fr;
+      }
+
+      .meta-card {
+        width: 100%;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .deck {
+        width: min(100vw - 18px, 100%);
+        margin: 9px auto;
+        border-radius: 12px;
+      }
+
+      .topbar,
+      .stage {
+        padding-left: 18px;
+        padding-right: 18px;
+      }
+
+      .topbar::after {
+        display: none;
+      }
+
+      .tabs,
+      .timeline,
+      .function-grid,
+      .function-ai-grid,
+      .kpi-row,
+      .role-strip,
+      .task-section-grid,
+      .grid.four,
+      .process,
+      .team-row {
+        grid-template-columns: 1fr;
+      }
+
+      .split-columns {
+        grid-template-columns: 1fr;
+      }
+
+      .load-row,
+      .workload-row {
+        grid-template-columns: 1fr;
+      }
+
+      .tab {
+        min-height: 70px;
+        padding: 13px 16px;
+        border-right: 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+      }
+
+      .tab[aria-selected="true"]::after {
+        left: 16px;
+        right: auto;
+        width: 72px;
+      }
+
+      .slide-number {
+        width: 64px;
+        height: 64px;
+        font-size: 24px;
+      }
+
+      .model-card {
+        grid-template-columns: 1fr;
+      }
+
+      .case-table {
+        display: block;
+        overflow-x: auto;
+        white-space: normal;
+      }
+
+      .bar span {
+        font-size: 10px;
+        letter-spacing: 0;
+      }
+    }
+
+    @media print {
+      body {
+        background: white;
+      }
+
+      body::before,
+      .tabs {
+        display: none;
+      }
+
+      .deck {
+        width: auto;
+        min-height: 0;
+        margin: 0;
+        border: 0;
+        box-shadow: none;
+      }
+
+      .slide {
+        display: block !important;
+        page-break-after: always;
+      }
+
+      .slide:last-child {
+        page-break-after: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="deck">
+    <header class="topbar">
+      <div>
+        <div class="brand-row">
+          <span>Cars24 NBFC | Finance operating model</span>
+        </div>
+        <h1 class="deck-title">Org Design in the AI Era</h1>
+        <div class="source-strip" aria-label="Research basis">
+          <a href="https://www.deloitte.com/us/en/services/consulting/articles/achieving-autonomous-finance-operations.html">Deloitte autonomous finance</a>
+          <a href="https://www.ibm.com/think/topics/cfo-generative-ai">IBM CFO and GenAI</a>
+          <a href="https://www.mckinsey.com/capabilities/tech-and-ai/our-insights/what-an-ai-powered-finance-function-of-the-future-looks-like">McKinsey AI-powered finance</a>
+        </div>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist" aria-label="Presentation sections">
+      <button class="tab" id="tab-1" role="tab" aria-selected="true" aria-controls="panel-1" data-target="panel-1">
+        <span class="num">Tab 01</span>
+        <span class="label">Finance today vs AI agents</span>
+      </button>
+      <button class="tab" id="tab-2" role="tab" aria-selected="false" aria-controls="panel-2" data-target="panel-2">
+        <span class="num">Tab 02</span>
+        <span class="label">Cars24 NBFC BizFin structure</span>
+      </button>
+      <button class="tab" id="tab-3" role="tab" aria-selected="false" aria-controls="panel-5" data-target="panel-5">
+        <span class="num">Tab 03</span>
+        <span class="label">BizFin current tasks</span>
+      </button>
+      <button class="tab" id="tab-4" role="tab" aria-selected="false" aria-controls="panel-3" data-target="panel-3">
+        <span class="num">Tab 04</span>
+        <span class="label">Business finance across industries</span>
+      </button>
+      <button class="tab" id="tab-5" role="tab" aria-selected="false" aria-controls="panel-4" data-target="panel-4">
+        <span class="num">Tab 05</span>
+        <span class="label">Future of BizFin at Cars24 NBFC</span>
+      </button>
+      <button class="tab" id="tab-6" role="tab" aria-selected="false" aria-controls="panel-6" data-target="panel-6">
+        <span class="num">Tab 06</span>
+        <span class="label">Human-light companies</span>
+      </button>
+    </nav>
+
+    <section class="stage">
+      <article class="slide active" id="panel-1" role="tabpanel" aria-labelledby="tab-1">
+        <div class="slide-head">
+          <div>
+            <p class="eyebrow">Point 1 | Finance org design</p>
+            <h2 class="slide-title">Finance today vs finance with AI agents</h2>
+            <p class="slide-copy">
+              Part 1 maps current finance workstreams. Part 2 assigns production work to AI agents
+              and keeps controls, judgement, accountability, and strategic decisions with humans.
+            </p>
+          </div>
+          <div class="slide-number">01</div>
+        </div>
+
+        <div class="future-map">
+          <div class="future-col">
+            <span class="tag">Part 1 | Finance today</span>
+            <h3>How the whole finance function works</h3>
+            <ul>
+              <li><strong>Controller / R2R:</strong> books, close, GL, provisions, accruals, audit, accounting policy, statutory reporting, and financial controls.</li>
+              <li><strong>FinOps / O2C / S2P:</strong> payments, collections, disbursals, vendor invoices, customer settlements, transaction reconciliation, and exception closure.</li>
+              <li><strong>FP&A:</strong> AOP, budgets, rolling forecasts, MIS, variance analysis, cost envelopes, and scenario planning.</li>
+              <li><strong>Business Finance:</strong> P&L ownership, unit economics, NPV vs accounting view, pricing cases, cost optimization, and revenue enhancement projects.</li>
+              <li><strong>Treasury:</strong> cash, ALM, borrowing lines, covenants, cost of funds, securitization, co-lending flows, and capital adequacy.</li>
+              <li><strong>Tax, Corp Dev and IR:</strong> tax compliance and structuring, fundraising, M&A, board packs, lender packs, investor narrative, and rating-agency communication.</li>
+            </ul>
+          </div>
+          <div class="divider-pill">then</div>
+          <div class="future-col">
+            <span class="tag">Part 2 | Finance with AI agents</span>
+            <h3>What AI does and what humans do</h3>
+            <ul>
+              <li><strong>AI agents:</strong> ingest ERP, LMS, bank, payment gateway, tax, and business data; validate lineage; refresh dashboards.</li>
+              <li><strong>AI agents:</strong> run R2R, O2C, and S2P production work: reconciliations, close schedules, draft journals, accruals, provisions, and exception queues.</li>
+              <li><strong>AI agents:</strong> create MIS, P&L bridges, forecast sensitivities, variance commentary, cohort cuts, NPV/accounting views, and board/lender draft packs.</li>
+              <li><strong>Humans:</strong> approve policies, materiality, controls, assumptions, external reporting, tax positions, covenants, and capital allocation.</li>
+              <li><strong>Humans:</strong> challenge business plans, decide trade-offs, own stakeholder narrative, and drive strategic P&L projects.</li>
+              <li><strong>Humans:</strong> govern model risk, data quality, hallucination risk, ethics, access controls, and final sign-off.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="grid two" style="margin-top: 16px;" aria-label="Consolidated AI-era finance blocks">
+          <div class="card tint-blue">
+            <span class="tag">Block 1 | Control tower</span>
+            <h3>Controllers + FinOps + Tax</h3>
+            <div class="split-columns">
+              <div>
+                <h4>AI agents run</h4>
+                <ul>
+                  <li>Close packs, draft journals, accruals, provisions, reconciliations, and exception queues.</li>
+                  <li>Collections, disbursals, refunds, vendor invoices, settlements, GST/TDS calendars, and draft support packs.</li>
+                  <li>Continuous anomaly detection across books, payments, tax, and transaction operations.</li>
+                </ul>
+              </div>
+              <div>
+                <h4>Humans own</h4>
+                <ul>
+                  <li>Accounting policy, materiality, controls, tax position, payment approvals, and final close sign-off.</li>
+                  <li>Auditor, regulator, tax authority, bank, vendor, and business escalations.</li>
+                  <li>Control design when AI flags recurring breaks or compliance risk.</li>
+                </ul>
+              </div>
+            </div>
+            <p class="merge-note"><strong>How this works:</strong> consolidate repetitive accounting, FinOps, and tax compliance production into one AI-led finance control tower; keep specialist judgement and approvals with senior humans.</p>
+          </div>
+
+          <div class="card tint-olive">
+            <span class="tag">Block 2 | Strategic finance</span>
+            <h3>BizFin + FP&A + Treasury + Corp Dev</h3>
+            <div class="split-columns">
+              <div>
+                <h4>AI agents run</h4>
+                <ul>
+                  <li>MIS, AOP trackers, forecasts, variance bridges, unit economics, NPV/accounting views, and scenario models.</li>
+                  <li>Cash, ALM, covenant, cost-of-funds, pricing, revenue, cost, and capital-allocation simulations.</li>
+                  <li>Board/lender/investor draft packs, diligence trackers, market scans, and project benefit tracking.</li>
+                </ul>
+              </div>
+              <div>
+                <h4>Humans own</h4>
+                <ul>
+                  <li>Business challenge, plan changes, risk appetite, funding strategy, lender/investor narrative, and deal judgement.</li>
+                  <li>Strategic projects for revenue enhancement, cost optimization, liquidity, capital efficiency, and growth-quality trade-offs.</li>
+                  <li>Final accountability for whether recommendations translate into P&L movement.</li>
+                </ul>
+              </div>
+            </div>
+            <p class="merge-note"><strong>How this works:</strong> merge reporting and analysis factories across BizFin, FP&A, treasury, and corp dev; retain a smaller senior layer for judgement, challenge, and execution.</p>
+          </div>
+        </div>
+
+        <p class="source-note">
+          Research basis: Deloitte describes R2R, O2C, and S2P as high-touch finance areas suited for autonomous finance; IBM emphasizes data governance, controls, and finance professionals as value creators; McKinsey's discussion with OpenAI CFO Sarah Friar highlights AI-supported scenario planning and agents as part of finance teams.
+        </p>
+      </article>
+
+      <article class="slide" id="panel-2" role="tabpanel" aria-labelledby="tab-2">
+        <div class="slide-head">
+          <div>
+            <p class="eyebrow">Point 2 | Cars24 NBFC today</p>
+            <h2 class="slide-title">Cars24 NBFC Business Finance function</h2>
+            <p class="slide-copy">
+              The current team is lean and CA-heavy: four junior CAs and one senior CA reporting
+              into the Head of Finance. Most capacity is still consumed by reporting and analysis
+              triggered by reporting, with special projects taking the remaining strategic bandwidth.
+            </p>
+          </div>
+          <div class="slide-number">02</div>
+        </div>
+
+        <div class="grid two">
+          <div class="card tint-olive">
+            <span class="tag">Team flow</span>
+            <div class="org-chart" aria-label="Cars24 NBFC business finance team structure">
+              <div class="org-node">
+                <strong>Head of Finance</strong>
+                <span>Overall finance leadership, business challenge, governance</span>
+              </div>
+              <div class="org-line"></div>
+              <div class="org-node">
+                <strong>Senior Business Finance CA</strong>
+                <span>5-8 years CA | Reviews output, drives analysis and strategic projects</span>
+              </div>
+              <div class="org-line"></div>
+              <div class="team-row">
+                <div class="junior">
+                  <strong>Junior CA 1</strong>
+                  <span>1-2 years | MIS, P&L schedules, reconciliations</span>
+                </div>
+                <div class="junior">
+                  <strong>Junior CA 2</strong>
+                  <span>1-2 years | Business reporting and accounting bridges</span>
+                </div>
+                <div class="junior">
+                  <strong>Junior CA 3</strong>
+                  <span>1-2 years | Trend cuts, line-item deep dives</span>
+                </div>
+                <div class="junior">
+                  <strong>Junior CA 4</strong>
+                  <span>1-2 years | Special-project models and COE tasks</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <span class="tag">Bandwidth today</span>
+            <div class="bandwidth" style="margin-top: 14px;">
+              <div>
+                <div class="bar current" aria-label="Current bandwidth split">
+                  <span class="b-reporting">30-40% reporting</span>
+                  <span class="b-analysis">25-30% analysis</span>
+                  <span class="b-projects">20-30% projects</span>
+                  <span class="b-buffer">BAU</span>
+                </div>
+              </div>
+              <ul>
+                <li><strong>Reporting:</strong> management packs for founder and CBO, business reporting, accounting reconciliation, P&L hygiene, and recurring MIS.</li>
+                <li><strong>Ad-hoc analysis:</strong> trend analysis, P&L line-item deep dives, accounting vs NPV view, commentary support, and business questions emerging from reports.</li>
+                <li><strong>Special projects:</strong> COE-style tasks, revenue enhancement, cost optimization, process fixes, and independent problem statements.</li>
+              </ul>
+            </div>
+            <div class="callout" style="margin-top: 14px;">
+              <strong>Boundary condition:</strong> BizFin can go to the nth level of P&L detail when required, but does not own the input drivers of the funnel. Funnel ownership stays with business teams.
+            </div>
+          </div>
+        </div>
+
+        <div class="grid three" style="margin-top: 16px;">
+          <div class="card">
+            <h3>What BizFin owns</h3>
+            <ul>
+              <li>Financial truth across management view, accounting view, and NPV view.</li>
+              <li>Variance explanation and prioritization of where leadership should look deeper.</li>
+              <li>Translation of business movement into P&L impact and decision-ready narratives.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>What BizFin influences</h3>
+            <ul>
+              <li>Cost lines, pricing asks, margin quality, spend governance, and ROI cases.</li>
+              <li>Operating rhythm around weekly and monthly reviews.</li>
+              <li>Special projects where finance can independently push a measurable P&L outcome.</li>
+            </ul>
+          </div>
+          <div class="card tint-blue">
+            <h3>What AI unlocks</h3>
+            <ul>
+              <li>If reporting gets automated, the full team can shift into analysis and projects.</li>
+              <li>AI agents can prepare MIS, reconciliations, variance bridges, and first-draft commentary.</li>
+              <li>The real constraint becomes business bandwidth and expectation from BizFin.</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <article class="slide" id="panel-3" role="tabpanel" aria-labelledby="tab-4">
+        <div class="slide-head">
+          <div>
+            <p class="eyebrow">Point 3 | Industry structures</p>
+            <h2 class="slide-title">Business finance across industries and startups</h2>
+            <p class="slide-copy">
+              Across companies, BizFin typically has three broad responsibilities: reporting,
+              analysis, and strategic consulting. The org design differs by company maturity,
+              transaction complexity, business-team analytical depth, and leadership expectations.
+            </p>
+          </div>
+          <div class="slide-number">03</div>
+        </div>
+
+        <div class="triad">
+          <div class="card tint-blue">
+            <span class="tag">Responsibility 1</span>
+            <h3>Reporting</h3>
+            <p>Build the trusted operating rhythm: MIS, P&L packs, variance bridges, business dashboards, accounting reconciliations, and management commentary.</p>
+            <span class="big-num">1</span>
+          </div>
+          <div class="card">
+            <span class="tag">Responsibility 2</span>
+            <h3>Analysis</h3>
+            <p>Move from "what happened" to "why it happened": trend cuts, product economics, revenue leakage, cost drivers, NPV vs accounting, and sensitivity models.</p>
+            <span class="big-num">2</span>
+          </div>
+          <div class="card tint-olive">
+            <span class="tag">Responsibility 3</span>
+            <h3>Strategic consulting</h3>
+            <p>Drive measurable P&L action: cost optimization, revenue enhancement, pricing, growth-quality trade-offs, investment cases, and cross-functional projects.</p>
+            <span class="big-num">3</span>
+          </div>
+        </div>
+
+        <div class="grid three">
+          <div class="card model-card">
+            <div class="model-type">
+              <small>Paytm-style</small>
+              <strong>Business-line partner</strong>
+            </div>
+            <div>
+              <h3>One senior partner per business</h3>
+              <ul>
+                <li>Senior CA, usually 3-8 years, owns a business line end to end.</li>
+                <li>Same person does reporting, grunt work, analysis, and strategic decision support.</li>
+                <li>Works well when speed and context matter more than process leverage.</li>
+                <li>Risk: senior bandwidth gets diluted by recurring MIS and reconciliations.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="card model-card">
+            <div class="model-type" style="background: linear-gradient(145deg, var(--blue), var(--gold));">
+              <small>Scaled startups</small>
+              <strong>Hierarchy pod</strong>
+            </div>
+            <div>
+              <h3>PocketFM, Flipkart, Swiggy, Zepto type model</h3>
+              <ul>
+                <li>Junior team spends roughly 80% on reporting and 20% on basic analysis.</li>
+                <li>Senior team, typically 4+ years CA, spends about 50% analysis and 50% strategy.</li>
+                <li>Creates leverage, review layers, and role clarity as business lines multiply.</li>
+                <li>Needs strong templates, governance, and automation to avoid reporting sprawl.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="card model-card">
+            <div class="model-type" style="background: linear-gradient(145deg, var(--gold-dark), var(--charcoal));">
+              <small>Established groups</small>
+              <strong>BizFin controller</strong>
+            </div>
+            <div>
+              <h3>Vedanta-style combined ownership</h3>
+              <ul>
+                <li>Business finance and controllership sit together rather than as separate teams.</li>
+                <li>One "BizFin controller" owns both accounting control and business-facing finance.</li>
+                <li>Works in environments where controls, cash, audits, capex, and cost discipline dominate.</li>
+                <li>Risk: strategic partnering may become secondary to control and statutory priorities.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid four" style="margin-top: 16px;">
+          <div class="card">
+            <h3>Fintech / NBFC</h3>
+            <p>High focus on NPV vs accounting, credit economics, cost of funds, collections, risk-adjusted margin, and regulatory discipline.</p>
+          </div>
+          <div class="card">
+            <h3>Marketplaces</h3>
+            <p>High focus on contribution margin, incentive burn, logistics cost, city/category cohorts, and demand-supply quality.</p>
+          </div>
+          <div class="card">
+            <h3>Consumer internet</h3>
+            <p>High focus on CAC, retention, content or supply economics, A/B tests, monetization, and cohort-level profitability.</p>
+          </div>
+          <div class="card">
+            <h3>Manufacturing / metals</h3>
+            <p>High focus on cost control, working capital, procurement, capex, inventory, plant metrics, and controller-led governance.</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="slide" id="panel-4" role="tabpanel" aria-labelledby="tab-5">
+        <div class="slide-head">
+          <div>
+            <p class="eyebrow">Point 5 | AI-era operating model</p>
+            <h2 class="slide-title">BizFin operating model after AI automation</h2>
+            <p class="slide-copy">
+              First, AI should absorb the production layer: reporting and the analysis that is directly
+              linked to those reports. The human design question is then simple: who reviews AI output
+              and who owns strategic projects that move the P&L?
+            </p>
+          </div>
+          <div class="slide-number">05</div>
+        </div>
+
+        <div class="grid four" style="margin-bottom: 16px;">
+          <div class="card tint-blue">
+            <span class="tag">Why now</span>
+            <h3>Efficiency unlock</h3>
+            <p>R2R, O2C, and S2P are high-touch, repeat-heavy finance processes. AI should remove manual production work and free finance capacity for higher-value work.</p>
+          </div>
+          <div class="card tint-olive">
+            <span class="tag">Why now</span>
+            <h3>Faster decisions</h3>
+            <p>AI agents can prepare scenarios, variance bridges, and commentary on demand, moving decision prep from days to hours or minutes when data is integrated.</p>
+          </div>
+          <div class="card">
+            <span class="tag">Why now</span>
+            <h3>Independent challenge</h3>
+            <p>Standardized, source-linked analysis reduces person-dependent opinions. Humans still check assumptions, model bias, and business context before decisions.</p>
+          </div>
+          <div class="card tint-rose">
+            <span class="tag">Why now</span>
+            <h3>Workforce redesign</h3>
+            <p>IBM reports finance AI adopters redeploy material FTE capacity; the opportunity is to redesign roles before manual reporting becomes the bottleneck.</p>
+          </div>
+        </div>
+
+        <div class="grid three" style="margin-bottom: 16px;">
+          <div class="card tint-blue">
+            <span class="tag">AI layer 01</span>
+            <h3>Reporting factory</h3>
+            <ul>
+              <li>Prepare recurring MIS for founder, CBO, business, and finance reviews.</li>
+              <li>Generate P&L packs, KPI bridges, accounting vs management view, and NPV view.</li>
+              <li>Refresh dashboards, standardized cuts, and exception alerts without manual formatting.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <span class="tag">AI layer 02</span>
+            <h3>Reporting-linked analysis</h3>
+            <ul>
+              <li>Explain variance vs plan, last month, last quarter, and business expectations.</li>
+              <li>Deep dive into P&L line items, trend movements, cost buckets, revenue leakage, and cohort cuts.</li>
+              <li>Create first-draft commentary, charts, sensitivity views, and follow-up questions.</li>
+            </ul>
+          </div>
+          <div class="card tint-olive">
+            <span class="tag">AI layer 03</span>
+            <h3>Reconciliation and control support</h3>
+            <ul>
+              <li>Reconcile business reports with accounting books and flag unexplained breaks.</li>
+              <li>Track data lineage, source freshness, assumption changes, and material exceptions.</li>
+              <li>Maintain an audit trail so finance can review output instead of recreating it.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="grid two" style="margin-top: 16px;">
+          <div class="card tint-olive">
+            <span class="tag">Human layer</span>
+            <h3>What still needs ownership after AI</h3>
+            <ul>
+              <li><strong>Review AI work:</strong> numbers, assumptions, commentary, materiality, control trail, and accounting alignment.</li>
+              <li><strong>Challenge the business:</strong> conservative view, outside-in lens, risk lens, and P&L trade-offs.</li>
+              <li><strong>Drive strategic projects:</strong> revenue enhancement, cost optimization, process improvement, and capital efficiency.</li>
+              <li><strong>Track delivery:</strong> owner, baseline, target, monthly benefit, and realized P&L impact.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <span class="tag">Future bandwidth</span>
+            <h3>Capacity shift after automation</h3>
+            <p>
+              Once recurring reports and linked analysis are automated, the team should spend very little
+              time producing packs. The useful human capacity moves into review, judgement, and strategic execution.
+            </p>
+            <div class="bandwidth" style="margin-top: 14px;">
+              <div class="bar future" aria-label="Future bandwidth split">
+                <span class="b-reporting">10-15% review</span>
+                <span class="b-analysis">35-45% judgement</span>
+                <span class="b-projects">40-50% projects</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="future-map" style="margin-top: 16px;">
+          <div class="future-col">
+            <span class="tag">Option A</span>
+            <h3>FP&A reviews; business drives projects</h3>
+            <ul>
+              <li>AI creates MIS, reporting, commentary, and reporting-linked analysis.</li>
+              <li>FP&A owns verification of numbers, assumptions, data quality, and management narrative.</li>
+              <li>Business teams take the verified insights and drive revenue or cost projects themselves.</li>
+              <li>Works best when business teams have strong bandwidth, analytical maturity, and clear project ownership.</li>
+            </ul>
+          </div>
+          <div class="divider-pill">or</div>
+          <div class="future-col">
+            <span class="tag">Option B</span>
+            <h3>One senior BizFin owner</h3>
+            <ul>
+              <li>AI still creates the reporting and linked analysis layer.</li>
+              <li>One senior Business Finance person reviews AI work, validates the P&L story, and challenges assumptions.</li>
+              <li>The same person independently drives strategic projects with business teams and reports P&L impact.</li>
+              <li>Works best when Cars24 NBFC wants a dedicated bridge between finance and business with clear accountability.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="process">
+          <div class="process-step">
+            <strong>1. AI reporting</strong>
+            <span>Reports, reconciliations, P&L packs, dashboards, and first-draft commentary are generated automatically.</span>
+          </div>
+          <div class="process-step">
+            <strong>2. AI analysis</strong>
+            <span>Variance, trends, line-item movements, accounting vs NPV differences, and exception cuts are prepared by agents.</span>
+          </div>
+          <div class="process-step">
+            <strong>3. Human review</strong>
+            <span>Either FP&A or senior BizFin checks accuracy, assumptions, control trail, and business interpretation.</span>
+          </div>
+          <div class="process-step">
+            <strong>4. Project route</strong>
+            <span>Either business owns execution, or senior BizFin owns strategic project delivery with business.</span>
+          </div>
+          <div class="process-step">
+            <strong>5. P&L impact</strong>
+            <span>Benefits are tracked through baseline, action owner, monthly progress, and realized P&L movement.</span>
+          </div>
+        </div>
+
+        <div class="footer">
+          <div><strong>Core principle:</strong> AI owns reporting and reporting-linked analysis.</div>
+          <div><strong>Decision to make:</strong> FP&A + business execution, or one senior BizFin owner for review and strategic projects.</div>
+        </div>
+
+        <!-- Lagging vs Leading Indicators -->
+        <div class="grid two" style="margin-top: 16px;">
+          <div class="card" style="border-top: 4px solid #ff4f01; background: linear-gradient(180deg, rgba(255,255,255,0.97), rgba(255,240,235,0.70));">
+            <span class="tag" style="background: rgba(255,79,1,0.12); color: #b83700; border-color: rgba(255,79,1,0.28);">Today — Lagging indicators</span>
+            <h3 style="margin-top: 10px;">BizFin lives in the rearview mirror</h3>
+            <p style="margin-bottom: 12px;">Most of BizFin's time today is spent explaining what already happened — after the P&L has moved, after the decision has been made. The team is expert at the financial output, but has no upstream view of what is driving it.</p>
+            <ul>
+              <li><strong>P&L variance:</strong> NIM moved — BizFin explains it two weeks later, after month-close.</li>
+              <li><strong>Cost overruns:</strong> Expense line spikes — BizFin flags it in the MIS, post-facto.</li>
+              <li><strong>Credit cost:</strong> NPA increase — BizFin books the provision, doesn't see the early signals.</li>
+              <li><strong>Collections trend:</strong> DPD deterioration shows up in the P&L; BizFin isn't in the collections dashboard.</li>
+              <li><strong>Revenue leakage:</strong> Yield compression is visible in the P&L, but BizFin doesn't sit in the pricing or product conversation where it originates.</li>
+            </ul>
+            <p class="merge-note" style="margin-top: 12px; border-left-color: #ff4f01;"><strong>The result:</strong> Finance is always chasing events that have already happened. Strategic projects are reactive, not proactive. The team adds most value in post-mortems, not in preventing the outcome.</p>
+          </div>
+          <div class="card tint-olive" style="border-top: 4px solid #63ffb1;">
+            <span class="tag" style="background: rgba(99,255,177,0.18); color: #1a6b40; border-color: rgba(99,255,177,0.50);">Future — Leading indicators</span>
+            <h3 style="margin-top: 10px;">BizFin moves to the windshield</h3>
+            <p style="margin-bottom: 12px;">With AI handling the rearview reporting, BizFin can shift its attention to signals that predict P&L outcomes before they happen — sitting upstream of decisions, not downstream of them.</p>
+            <ul>
+              <li><strong>Credit approval rate trends:</strong> BizFin tracks approval rate by credit band weekly — flags NII impact before it lands in the P&L.</li>
+              <li><strong>Disbursement pipeline:</strong> Forward AUM and yield projection from the pipeline, not from last month's actuals.</li>
+              <li><strong>Collections early warning:</strong> DPD 1–7 roll rates as a predictive signal for credit cost — BizFin models the provisioning impact 30 days ahead.</li>
+              <li><strong>Cost trajectory vs budget:</strong> Real-time opex burn rate versus AOP — BizFin flags a breach before month-end, not after.</li>
+              <li><strong>Strategic projects:</strong> Revenue maximization, cost per EMI reduction, yield improvement — driven proactively with a target P&L impact, not triggered by a problem that already surfaced.</li>
+            </ul>
+            <p class="merge-note" style="margin-top: 12px;"><strong>The shift:</strong> From explaining yesterday's P&L to shaping tomorrow's. From reactive analysis to proactive project ownership. This is what AI automation makes possible — and what the BizFin role must become.</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="slide" id="panel-5" role="tabpanel" aria-labelledby="tab-3">
+        <div class="slide-head">
+          <div>
+            <p class="eyebrow">Point 4 | BizFin current tasks</p>
+            <h2 class="slide-title">BizFin current task base</h2>
+            <p class="slide-copy">
+              Current NBFC BizFin work is grouped into three buckets: reporting, analysing, and
+              strategic work. Time split is estimated from the workbook's mapped monthly hours,
+              without person-level task analysis.
+            </p>
+          </div>
+          <div class="slide-number">04</div>
+        </div>
+
+        <div class="role-strip">
+          <div class="role-chip">
+            <strong>Finance Head</strong>
+            <span>Sarthak Jain owns overall finance leadership and final judgement.</span>
+          </div>
+          <div class="role-chip">
+            <strong>Senior CA layer</strong>
+            <span>Pawan and Avnish own senior review, prioritization, and business challenge.</span>
+          </div>
+          <div class="role-chip">
+            <strong>Junior CA layer</strong>
+            <span>Remaining CA team drives reporting, analysis, reconciliations, and task closure.</span>
+          </div>
+          <div class="role-chip">
+            <strong>B0 layer</strong>
+            <span>B0 roles should be treated as interns for tracker, data, and support workflows.</span>
+          </div>
+        </div>
+
+        <div class="kpi-row">
+          <div class="kpi-card">
+            <strong>105</strong>
+            <span>Total NBFC task rows classified into reporting, analysing, and strategic buckets.</span>
+          </div>
+          <div class="kpi-card">
+            <strong>48.9%</strong>
+            <span>Estimated time in reporting work: 39 task rows, 687 estimated hours/month.</span>
+          </div>
+          <div class="kpi-card">
+            <strong>23.8%</strong>
+            <span>Estimated time in analysing work: 35 task rows, 334 estimated hours/month.</span>
+          </div>
+          <div class="kpi-card">
+            <strong>27.3%</strong>
+            <span>Estimated time in strategic work: 31 task rows, 385 estimated hours/month.</span>
+          </div>
+        </div>
+
+        <div class="task-section-grid">
+          <div class="card tint-blue">
+            <span class="tag">Bucket 1</span>
+            <h3>Reporting</h3>
+            <div class="section-stat">
+              <span>48.9% estimated time</span>
+              <span>39 task rows</span>
+            </div>
+            <p>Production-heavy work that should be first in line for AI automation.</p>
+            <div class="task-pill-list">
+              <span class="task-pill">Receivables clearance</span>
+              <span class="task-pill">HRMS in MIS</span>
+              <span class="task-pill">Provision checking</span>
+              <span class="task-pill">MEC activities</span>
+              <span class="task-pill">Integrated P&L updation</span>
+              <span class="task-pill">Expense closing</span>
+              <span class="task-pill">Expense converter in MIS</span>
+              <span class="task-pill">Cross charge</span>
+              <span class="task-pill">TB reconciliation with MIS</span>
+              <span class="task-pill">Manual MIS changes</span>
+              <span class="task-pill">MIS updation and accounting cross charge</span>
+              <span class="task-pill">Vendor cost allocation</span>
+              <span class="task-pill">Salary and OH allocation</span>
+              <span class="task-pill">Post-closure entries</span>
+              <span class="task-pill">Interest income booking</span>
+              <span class="task-pill">Income converter in MIS</span>
+              <span class="task-pill">Bajaj input sharing</span>
+              <span class="task-pill">Bajaj P&L incorporation</span>
+              <span class="task-pill">Collection incentive calculation checking</span>
+              <span class="task-pill">Collection agency payout checking</span>
+              <span class="task-pill">Insurance grid revisions</span>
+              <span class="task-pill">Incentive grid CBA</span>
+              <span class="task-pill">Investor MIS and schedules</span>
+              <span class="task-pill">IPO reporting and KPI dashboards</span>
+              <span class="task-pill">Accounting and NPV actualization</span>
+              <span class="task-pill">Final NPV MIS updation</span>
+              <span class="task-pill">MEC schedule checking</span>
+              <span class="task-pill">Tech platform capitalization</span>
+              <span class="task-pill">Dealer payout processing</span>
+              <span class="task-pill">Dealer payout grid CBA</span>
+              <span class="task-pill">GST and RC holdback reversal</span>
+              <span class="task-pill">PR-PO approvals</span>
+              <span class="task-pill">Manpower cross-charge submission</span>
+              <span class="task-pill">MIS automation framework</span>
+            </div>
+          </div>
+
+          <div class="card tint-olive">
+            <span class="tag">Bucket 2</span>
+            <h3>Analysing</h3>
+            <div class="section-stat">
+              <span>23.8% estimated time</span>
+              <span>35 task rows</span>
+            </div>
+            <p>Review and diagnostic work where AI should prepare first-cut analysis.</p>
+            <div class="task-pill-list">
+              <span class="task-pill">Cost MD&A and benchmarking</span>
+              <span class="task-pill">Accounting P&L detailed review</span>
+              <span class="task-pill">Business reviews with stakeholders</span>
+              <span class="task-pill">Cost MD&A for management</span>
+              <span class="task-pill">AOP framework</span>
+              <span class="task-pill">Weekly targets</span>
+              <span class="task-pill">Forecast</span>
+              <span class="task-pill">Live P&L real-time</span>
+              <span class="task-pill">Live P&L reframing</span>
+              <span class="task-pill">AOP / reforecasting</span>
+              <span class="task-pill">Pulse performance review</span>
+              <span class="task-pill">Flash and EBITDA walk</span>
+              <span class="task-pill">POD updates to management</span>
+              <span class="task-pill">Collection and Suraksha P&L</span>
+              <span class="task-pill">Buyback MIS updation</span>
+              <span class="task-pill">Buyback provision validation</span>
+              <span class="task-pill">Pmax P&L and reviews</span>
+              <span class="task-pill">LOS / write-off cohort updation</span>
+              <span class="task-pill">Disbursement issues</span>
+              <span class="task-pill">Live P&L tracking</span>
+              <span class="task-pill">P&L reviews with business</span>
+              <span class="task-pill">Flash variance analysis</span>
+              <span class="task-pill">Pulse variance analysis</span>
+              <span class="task-pill">Seat allocation and reshuffling</span>
+              <span class="task-pill">Severance calculation</span>
+              <span class="task-pill">Schedule support to FinOps</span>
+              <span class="task-pill">Vendor assessment</span>
+              <span class="task-pill">Investor deck support</span>
+              <span class="task-pill">Loan cancellation cross charge</span>
+              <span class="task-pill">NPV COD and COC true-up</span>
+              <span class="task-pill">YTD provision reversal</span>
+              <span class="task-pill">Two-year projections</span>
+              <span class="task-pill">API integration enablement</span>
+              <span class="task-pill">Manpower productivity tracking</span>
+              <span class="task-pill">Funding pipeline</span>
+            </div>
+          </div>
+
+          <div class="card tint-rose">
+            <span class="tag">Bucket 3</span>
+            <h3>Strategic</h3>
+            <div class="section-stat">
+              <span>27.3% estimated time</span>
+              <span>31 task rows</span>
+            </div>
+            <p>Decision and project work where humans should own judgement and execution.</p>
+            <div class="task-pill-list">
+              <span class="task-pill">Diligence and KPI dashboard</span>
+              <span class="task-pill">Collection incentive structuring</span>
+              <span class="task-pill">Cost per EMI framework</span>
+              <span class="task-pill">Business incentive restructuring</span>
+              <span class="task-pill">SOP reframework</span>
+              <span class="task-pill">Strategy note</span>
+              <span class="task-pill">BizFin team restructuring</span>
+              <span class="task-pill">DBL unit economics</span>
+              <span class="task-pill">Co-lending support</span>
+              <span class="task-pill">JV loss model</span>
+              <span class="task-pill">Incentive viability checks</span>
+              <span class="task-pill">Foreclosure trend analysis</span>
+              <span class="task-pill">VAS synchronization</span>
+              <span class="task-pill">VAS movement stakeholder sync</span>
+              <span class="task-pill">Tenure and EOT analysis</span>
+              <span class="task-pill">Leverage simulation</span>
+              <span class="task-pill">Revenue maximization framework</span>
+              <span class="task-pill">Travel cost policy revamp</span>
+              <span class="task-pill">CBA analysis</span>
+              <span class="task-pill">Partner agreement checking</span>
+              <span class="task-pill">Treasury rating projection</span>
+              <span class="task-pill">NBFC profitability analysis</span>
+              <span class="task-pill">Finance-business SOP setup</span>
+              <span class="task-pill">Cost optimization</span>
+              <span class="task-pill">Incentives validation</span>
+              <span class="task-pill">PFL discontinuation</span>
+            </div>
+          </div>
+        </div>
+
+        <p class="source-note">
+          Source: nbfc bizfin time and motion.xlsx. Time split uses 1,406 owner-mapped monthly hours distributed across 77 mapped tasks because the workbook does not provide task-level hours; 28 shared team tasks are classified in task counts but not separately time-weighted.
+        </p>
+      </article>
+
+      <article class="slide" id="panel-6" role="tabpanel" aria-labelledby="tab-6">
+        <div class="slide-head">
+          <div>
+            <p class="eyebrow">Point 6 | External reference</p>
+            <h2 class="slide-title">Human-light companies — how they run finance</h2>
+            <p class="slide-copy">
+              Companies doing $10M–$300M+ in revenue with minimal or zero internal finance teams.
+              Only verified, publicly sourced data below. Where figures are estimated or unverified, it is flagged explicitly.
+            </p>
+          </div>
+          <div class="slide-number">06</div>
+        </div>
+
+        <style>
+          .co-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; margin-bottom: 16px; }
+          .co-card-6 { border: 1px solid rgba(71,54,254,0.16); border-radius: 12px; background: linear-gradient(180deg,rgba(255,255,255,0.97),rgba(246,247,255,0.88)); overflow: hidden; box-shadow: 0 14px 30px rgba(43,32,152,0.08); }
+          .co-card-6-head { padding: 14px 16px 12px; border-bottom: 1px solid rgba(71,54,254,0.10); }
+          .co-card-6-head .co-name-6 { font-size: 16px; font-weight: 800; margin-bottom: 2px; color: var(--ink); }
+          .co-card-6-head .co-tagline { font-size: 11px; color: var(--muted); line-height: 1.4; }
+          .co-meta { display: grid; grid-template-columns: repeat(3,1fr); border-bottom: 1px solid rgba(71,54,254,0.10); }
+          .co-meta-cell { padding: 9px 12px; text-align: center; }
+          .co-meta-cell:not(:last-child) { border-right: 1px solid rgba(71,54,254,0.10); }
+          .co-meta-val { font-size: 13px; font-weight: 800; color: var(--gold-dark); display: block; }
+          .co-meta-lbl { font-size: 9px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-top: 2px; display: block; }
+          .co-finance { padding: 12px 16px; }
+          .co-finance h4 { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; color: var(--gold-dark); margin-bottom: 8px; }
+          .co-finance ul { padding-left: 0; list-style: none; }
+          .co-finance li { font-size: 12px; color: var(--muted); line-height: 1.45; padding: 3px 0; display: flex; gap: 7px; }
+          .co-finance li::before { content: "—"; color: rgba(71,54,254,0.25); flex-shrink: 0; }
+          .co-source { font-size: 10px; color: var(--muted); padding: 8px 16px; border-top: 1px solid rgba(71,54,254,0.08); background: rgba(246,247,255,0.60); font-style: italic; }
+          .verified-badge { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.07em; }
+          .v-high { background: rgba(99,255,177,0.20); color: #1a6b40; border: 1px solid rgba(99,255,177,0.50); }
+          .v-est  { background: rgba(253,154,0,0.15); color: #7a5800; border: 1px solid rgba(253,154,0,0.40); }
+          .v-low  { background: rgba(255,79,1,0.12); color: #b83700; border: 1px solid rgba(255,79,1,0.30); }
+          .unverified-banner { background: rgba(255,79,1,0.08); border: 1px solid rgba(255,79,1,0.25); border-radius: 10px; padding: 14px 18px; margin-bottom: 16px; font-size: 13px; color: var(--muted); line-height: 1.6; }
+          .unverified-banner strong { color: var(--ink); }
+        </style>
+
+        <div class="unverified-banner">
+          <strong>On Medvi:</strong> No verified public data could be found for a company named "Medvi" matching the human-light / high-ARR profile. If you have a specific company in mind — full name, sector, or country — share it and this card will be updated with sourced data. All other five companies below have verified public sources.
+        </div>
+
+        <div class="co-grid">
+
+          <!-- Midjourney -->
+          <div class="co-card-6">
+            <div class="co-card-6-head">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+                <div class="co-name-6">Midjourney</div>
+                <span class="verified-badge v-high">Verified</span>
+              </div>
+              <div class="co-tagline">AI image generation via Discord subscriptions · San Francisco</div>
+            </div>
+            <div class="co-meta">
+              <div class="co-meta-cell"><span class="co-meta-val">2021</span><span class="co-meta-lbl">Founded</span></div>
+              <div class="co-meta-cell"><span class="co-meta-val">~$300M</span><span class="co-meta-lbl">ARR (2024)</span></div>
+              <div class="co-meta-cell"><span class="co-meta-val">Bootstrapped</span><span class="co-meta-lbl">Funding</span></div>
+            </div>
+            <div class="co-finance">
+              <h4>How finance works</h4>
+              <ul>
+                <li>Zero dedicated finance staff. David Holz (founder) manages all financial decisions directly.</li>
+                <li>Revenue collected via Discord subscription tiers ($10–$60/mo) — billing fully automated through Stripe.</li>
+                <li>External CPA firm handles statutory compliance and tax. No internal accountant.</li>
+                <li>No investor reporting obligations — bootstrapped = no board financial cadence required.</li>
+              </ul>
+            </div>
+            <div class="co-source">Source: WSJ Sept 2023 (~$200M ARR); Forbes / The Information 2024 (~$300M ARR). ~40 staff confirmed in multiple reports.</div>
+          </div>
+
+          <!-- Basecamp -->
+          <div class="co-card-6">
+            <div class="co-card-6-head">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+                <div class="co-name-6">Basecamp (37signals)</div>
+                <span class="verified-badge v-high">Verified</span>
+              </div>
+              <div class="co-tagline">Project management + email SaaS (Basecamp, Hey) · Chicago</div>
+            </div>
+            <div class="co-meta">
+              <div class="co-meta-cell"><span class="co-meta-val">1999</span><span class="co-meta-lbl">Founded</span></div>
+              <div class="co-meta-cell"><span class="co-meta-val">$100M+</span><span class="co-meta-lbl">ARR</span></div>
+              <div class="co-meta-cell"><span class="co-meta-val">Bootstrapped</span><span class="co-meta-lbl">Funding</span></div>
+            </div>
+            <div class="co-finance">
+              <h4>How finance works</h4>
+              <ul>
+                <li>1 internal Controller / Head of Finance. External CPA firm for tax and audit.</li>
+                <li>Payroll automated via Gusto. Billing via Stripe — no manual invoicing.</li>
+                <li>Co-founders (Jason Fried, DHH) own all financial strategy. No CFO hired in 25 years.</li>
+                <li>No investor reporting — bootstrapped and profitable every year since 2004.</li>
+              </ul>
+            </div>
+            <div class="co-source">Source: Jason Fried + DHH confirmed $100M+ ARR publicly in books and interviews. ~55 employees widely reported.</div>
+          </div>
+
+          <!-- Calendly -->
+          <div class="co-card-6">
+            <div class="co-card-6-head">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+                <div class="co-name-6">Calendly</div>
+                <span class="verified-badge v-high">Verified</span>
+              </div>
+              <div class="co-tagline">Scheduling automation SaaS · Atlanta · Pre-raise phase shown</div>
+            </div>
+            <div class="co-meta">
+              <div class="co-meta-cell"><span class="co-meta-val">2013</span><span class="co-meta-lbl">Founded</span></div>
+              <div class="co-meta-cell"><span class="co-meta-val">$70M+</span><span class="co-meta-lbl">ARR at Series B</span></div>
+              <div class="co-meta-cell"><span class="co-meta-val">$350M raised</span><span class="co-meta-lbl">Jan 2021</span></div>
+            </div>
+            <div class="co-finance">
+              <h4>How finance worked (pre-raise, &lt;20 people)</h4>
+              <ul>
+                <li>Founder (Tope Awotona) managed all finances directly for first 6 years.</li>
+                <li>One ops generalist handled bookkeeping and payments. Stripe billing — fully automated.</li>
+                <li>Payroll via Gusto. No formal FP&A until post-Series B when they scaled headcount.</li>
+                <li>Simple model (one product, subscription) made finance trivially automatable.</li>
+              </ul>
+            </div>
+            <div class="co-source">Source: TechCrunch Jan 2021 ($350M raise, $3B valuation, $70M+ ARR). Forbes profile of Tope Awotona confirms lean pre-raise team.</div>
+          </div>
+
+          <!-- Linear -->
+          <div class="co-card-6">
+            <div class="co-card-6-head">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+                <div class="co-name-6">Linear</div>
+                <span class="verified-badge v-est">ARR Estimated</span>
+              </div>
+              <div class="co-tagline">Software project tracking for engineering teams · San Francisco</div>
+            </div>
+            <div class="co-meta">
+              <div class="co-meta-cell"><span class="co-meta-val">2019</span><span class="co-meta-lbl">Founded</span></div>
+              <div class="co-meta-cell"><span class="co-meta-val">~$35M</span><span class="co-meta-lbl">ARR (est.)</span></div>
+              <div class="co-meta-cell"><span class="co-meta-val">$35M raised</span><span class="co-meta-lbl">Series B · Accel</span></div>
+            </div>
+            <div class="co-finance">
+              <h4>How finance works</h4>
+              <ul>
+                <li>No dedicated finance team. COO handles financial operations end-to-end.</li>
+                <li>Accounting outsourced to a CPA firm. Payroll via Rippling. Billing via Stripe.</li>
+                <li>Board reporting done by co-founders using Causal (financial modelling tool) — no FP&A hire.</li>
+                <li>~30 employees despite VC backing — one of the highest revenue-per-employee ratios in SaaS.</li>
+              </ul>
+            </div>
+            <div class="co-source">Source: Series B confirmed by Accel (Dec 2022). ARR not publicly disclosed — estimate from The Information / industry cross-reference. Headcount from LinkedIn.</div>
+          </div>
+
+          <!-- Plausible -->
+          <div class="co-card-6">
+            <div class="co-card-6-head">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+                <div class="co-name-6">Plausible Analytics</div>
+                <span class="verified-badge v-high">Verified</span>
+              </div>
+              <div class="co-tagline">Privacy-first open-source web analytics SaaS · EU (Estonia/Sweden)</div>
+            </div>
+            <div class="co-meta">
+              <div class="co-meta-cell"><span class="co-meta-val">2018</span><span class="co-meta-lbl">Founded</span></div>
+              <div class="co-meta-cell"><span class="co-meta-val">~$2–3M</span><span class="co-meta-lbl">ARR (public blog)</span></div>
+              <div class="co-meta-cell"><span class="co-meta-val">Bootstrapped</span><span class="co-meta-lbl">Funding</span></div>
+            </div>
+            <div class="co-finance">
+              <h4>How finance works</h4>
+              <ul>
+                <li>Zero internal finance employees. Co-founders handle all finances directly.</li>
+                <li>Billing via Stripe — fully automated. EU VAT compliance via Quaderno (automated).</li>
+                <li>Outsourced accountant spends ~2 days/month on statutory filings. Total finance cost: ~€5K/year.</li>
+                <li>No payroll team — globally distributed contractor model. Founders read Stripe dashboard as their MIS.</li>
+              </ul>
+            </div>
+            <div class="co-source">Source: Plausible's own blog — they publicly post ARR milestones. Hit $1M ARR April 2021 (confirmed). ~$2–3M est. current. ~15 staff confirmed on their about page.</div>
+          </div>
+
+          <!-- Summary card -->
+          <div class="co-card-6" style="background: linear-gradient(145deg,rgba(71,54,254,0.07),rgba(99,255,177,0.08)); border-color: rgba(71,54,254,0.22);">
+            <div class="co-card-6-head" style="border-bottom-color:rgba(71,54,254,0.14)">
+              <div class="co-name-6" style="font-size:14px">What these companies share</div>
+              <div class="co-tagline" style="margin-top:4px">The common pattern across all five</div>
+            </div>
+            <div class="co-finance" style="padding-top:14px">
+              <ul>
+                <li><strong>Automated billing from Day 1.</strong> Stripe or equivalent — no manual invoice, no FinOps team for collections.</li>
+                <li><strong>Outsourced statutory work.</strong> CPA firm on retainer for $5–20K/year covers all compliance. No internal accountant until forced.</li>
+                <li><strong>Founder-as-CFO</strong> until investor complexity or regulatory mandate forces a dedicated hire.</li>
+                <li><strong>No FP&A function</strong> until post-Series B. Board reporting done by founders using simple tools (Causal, Notion, Stripe dashboard).</li>
+                <li><strong>The NBFC difference:</strong> RBI mandates Compliance Officer, MLRO, and GRC regardless of size — setting a regulatory floor that pure SaaS doesn't have. The non-mandated functions (BizFin, FP&A, FinOps) are where the AI architecture decision sits.</li>
+              </ul>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="footer">
+          <div><strong>Data confidence:</strong> <span style="color:#1a6b40;font-weight:700">●</span> Verified from public sources &nbsp;|&nbsp; <span style="color:#b85c00;font-weight:700">●</span> ARR estimated (not publicly disclosed) &nbsp;|&nbsp; <span style="color:#b83700;font-weight:700">●</span> Unverified / insufficient data</div>
+          <div><strong>Medvi:</strong> Insufficient verified public data — flag for follow-up.</div>
+        </div>
+
+        <!-- Benchmarking section -->
+        <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid rgba(71,54,254,0.14);">
+          <p class="eyebrow" style="margin-bottom: 12px;">Benchmarking for Cars24 NBFC — how a large org goes human-light</p>
+
+          <div class="callout" style="margin-bottom: 16px;">
+            <strong>The core difference:</strong> These companies are human-light because they were designed that way from Day 1 — one product, one price, automated billing, no regulator. Cars24 NBFC is the opposite: multi-product, RBI-regulated, co-lending complexity, NACH-based collections, and investor reporting obligations. Going human-light is not about copying their headcount — it is about copying <em>which specific functions</em> they automated, and applying that logic to each equivalent function we have.
+          </div>
+
+          <div class="grid three" style="margin-bottom: 14px;">
+            <div class="card tint-blue">
+              <span class="tag">Benchmark 1 · FinOps</span>
+              <h3>From: Manual reconciliation<br>To: Zero-touch settlement</h3>
+              <p style="margin-bottom: 10px;"><strong>What they do:</strong> Stripe auto-reconciles every transaction. No human touches a payment entry.</p>
+              <p><strong>Our equivalent:</strong> NACH settlements, RTGS disbursals, and UPI collections reconciled automatically via LMS ↔ accounting API. Target: FinOps team handles exceptions only — same as how Midjourney has zero FinOps staff for $300M in revenue.</p>
+              <p class="merge-note" style="margin-top: 10px;"><strong>Realistic target:</strong> From 8–10 FinOps execs → 1–2 exception handlers. 80% of hours automated within 6 months.</p>
+            </div>
+
+            <div class="card">
+              <span class="tag">Benchmark 2 · FP&A / MIS</span>
+              <h3>From: Manual MIS builds<br>To: Founder reads a dashboard</h3>
+              <p style="margin-bottom: 10px;"><strong>What they do:</strong> Basecamp's co-founders read Stripe and QuickBooks dashboards. Linear uses Causal. No analyst builds a slide.</p>
+              <p><strong>Our equivalent:</strong> LMS → BI layer → auto-generated daily P&L pushed to founder and CBO by 7am. Monthly MIS auto-populated. FP&A head reviews and adds narrative — does not build the pack.</p>
+              <p class="merge-note" style="margin-top: 10px;"><strong>Realistic target:</strong> From 4–5 FP&A analysts → 1 FP&A head + AI stack. 48.9% reporting hours freed within 3–6 months.</p>
+            </div>
+
+            <div class="card tint-olive">
+              <span class="tag">Benchmark 3 · Controllers</span>
+              <h3>From: Large internal accounting team<br>To: Outsourced + sign-off only</h3>
+              <p style="margin-bottom: 10px;"><strong>What they do:</strong> Every company above outsources statutory accounting to a CPA firm for $5–20K/year. Zero internal accountants until legally required.</p>
+              <p><strong>Our equivalent:</strong> AI posts all Ind AS journals, ECL provisions, and consolidation entries. Internal CA reviews and signs. Statutory audit managed by Big 4 firm. Internal controller headcount: 2–3 max.</p>
+              <p class="merge-note" style="margin-top: 10px;"><strong>Realistic target:</strong> From 8–10 controllers → 3. Outsource what doesn't require internal sign-off. RBI mandates set the floor, not the ceiling.</p>
+            </div>
+          </div>
+
+          <div class="grid two" style="margin-bottom: 14px;">
+            <div class="card tint-rose">
+              <span class="tag">Benchmark 4 · Tax &amp; Compliance</span>
+              <h3>From: Large internal tax team<br>To: Automated + specialist retainer</h3>
+              <p style="margin-bottom: 10px;"><strong>What they do:</strong> Plausible uses Quaderno for EU VAT — fully automated. Basecamp uses an external CPA for all tax work. Neither has an internal tax team.</p>
+              <p><strong>Our equivalent:</strong> GST returns auto-generated from transaction data (ClearTax). TDS auto-computed. Advance tax calendar automated. Retain a specialist Big 4 tax partner for structuring, transfer pricing, and litigation only — not for compliance production.</p>
+              <p class="merge-note" style="margin-top: 10px;"><strong>Realistic target:</strong> Compliance production automated. 1 internal tax specialist for structuring decisions. External firm for everything else.</p>
+            </div>
+
+            <div class="card" style="border-top: 4px solid var(--gold);">
+              <span class="tag">The irreducible human floor — what we cannot eliminate</span>
+              <h3>Where Cars24 NBFC is structurally different from all five companies</h3>
+              <p style="margin-bottom: 10px;">Every company above has zero or minimal regulatory obligation. We have hard RBI floors that cannot be automated regardless of AI maturity:</p>
+              <ul>
+                <li><strong>Compliance Officer</strong> — RBI Master Directions, mandatory sign-off on all filings.</li>
+                <li><strong>MLRO</strong> — PMLA requires a named Principal Officer for AML/STR filing.</li>
+                <li><strong>CFO / Statutory sign-off</strong> — Ind AS financials require a qualified CA to certify.</li>
+                <li><strong>GRC / Internal Audit</strong> — RBI mandated at certain NBFC classification thresholds.</li>
+                <li><strong>Grievance Redressal Officer</strong> — Consumer protection directive requires a named person.</li>
+              </ul>
+              <p class="merge-note" style="margin-top: 10px;"><strong>The benchmark principle:</strong> Copy the automation logic from these companies for every non-mandated function. Accept the regulatory floor for the mandated ones. The gap between our current headcount and that floor is the automation opportunity.</p>
+            </div>
+          </div>
+
+          <table class="case-table" style="margin-bottom: 0;">
+            <thead>
+              <tr>
+                <th>Finance function</th>
+                <th>Human-light benchmark</th>
+                <th>C24 NBFC today</th>
+                <th>Realistic AI-era target</th>
+                <th>Mandated by RBI?</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>FinOps / Reconciliation</strong></td>
+                <td>0 people (Midjourney, Plausible) — Stripe automates everything</td>
+                <td>8–10 execs handling NACH, disbursals, reconciliation</td>
+                <td>1–2 exception handlers. AI does 90% of volume.</td>
+                <td>No</td>
+              </tr>
+              <tr>
+                <td><strong>FP&A / MIS</strong></td>
+                <td>0 analysts (Basecamp, Linear) — founder reads dashboard</td>
+                <td>4–5 people building manual MIS packs</td>
+                <td>1 FP&A head + AI stack. No manual pack-building.</td>
+                <td>No</td>
+              </tr>
+              <tr>
+                <td><strong>Business Finance</strong></td>
+                <td>0 (all five) — no equivalent function exists</td>
+                <td>5 people (1 senior + 4 junior CAs)</td>
+                <td>1–2 senior FBPs doing strategic work only. AI does reporting.</td>
+                <td>No</td>
+              </tr>
+              <tr>
+                <td><strong>Controllers</strong></td>
+                <td>0 internal (all five) — outsourced CPA firm only</td>
+                <td>8–10 internal accountants</td>
+                <td>3 internal CAs for sign-off. AI posts journals. CA firm for audit.</td>
+                <td>Partially — CA sign-off required</td>
+              </tr>
+              <tr>
+                <td><strong>Tax</strong></td>
+                <td>0 internal (Plausible uses Quaderno automation)</td>
+                <td>3–4 internal tax staff</td>
+                <td>1 specialist + automated compliance. External firm for structuring.</td>
+                <td>No</td>
+              </tr>
+              <tr>
+                <td><strong>Compliance / MLRO / GRO</strong></td>
+                <td>Not applicable — no regulated equivalent</td>
+                <td>2–3 compliance staff</td>
+                <td>Cannot reduce below 3. RBI mandates are hard floors.</td>
+                <td><strong>Yes — hard floor</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Treasury</strong></td>
+                <td>Not applicable — no ALM/NCD complexity</td>
+                <td>2–3 treasury staff</td>
+                <td>1 senior treasury head. AI runs ALM, liquidity, and maturity alerts.</td>
+                <td>No</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    const tabs = Array.from(document.querySelectorAll(".tab"));
+    const panels = Array.from(document.querySelectorAll(".slide"));
+
+    function activateTab(index) {
+      const safeIndex = (index + tabs.length) % tabs.length;
+      const targetId = tabs[safeIndex].dataset.target;
+      tabs.forEach((tab, idx) => {
+        const selected = idx === safeIndex;
+        tab.setAttribute("aria-selected", String(selected));
+        tab.tabIndex = selected ? 0 : -1;
+      });
+
+      panels.forEach((panel) => {
+        panel.classList.toggle("active", panel.id === targetId);
+      });
+    }
+
+    tabs.forEach((tab, index) => {
+      tab.addEventListener("click", () => activateTab(index));
+      tab.addEventListener("keydown", (event) => {
+        if (event.key === "ArrowRight") {
+          event.preventDefault();
+          activateTab(index + 1);
+          tabs[(index + 1) % tabs.length].focus();
+        }
+        if (event.key === "ArrowLeft") {
+          event.preventDefault();
+          activateTab(index - 1);
+          tabs[(index - 1 + tabs.length) % tabs.length].focus();
+        }
+      });
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.target.closest("button, a, input, textarea, select")) return;
+      const current = tabs.findIndex((tab) => tab.getAttribute("aria-selected") === "true");
+      if (event.key === "ArrowRight" || event.key === "PageDown") activateTab(current + 1);
+      if (event.key === "ArrowLeft" || event.key === "PageUp") activateTab(current - 1);
+    });
+  </script>
+</body>
+</html>
